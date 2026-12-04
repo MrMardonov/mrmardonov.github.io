@@ -262,11 +262,25 @@ nav button[data-t="uni"]{color:var(--red)}
 .sheet-top .ko{flex:1}
 .uni-ico{width:56px;height:56px;border-radius:16px;background:var(--red-soft);color:var(--red);display:grid;place-items:center;flex:none}
 .uni-ico svg{width:32px;height:32px}
+/* Winter: icy background, falling snow behind the cards, icicles under the header, snow on the cards and the tab bar. */
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none}
+body.winter #snow{display:block}
+body.winter{background:linear-gradient(180deg,#d9e7f8 0%,#e8f0fb 50%,#dfeaf8 100%)}
+body.winter header{z-index:3;background:linear-gradient(180deg,#ffffff 0%,#eef5fe 100%)}
+header .ice{display:none;position:absolute;left:0;right:0;top:calc(100% + 3px);height:19px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2290%22 height=%2224%22 viewBox=%220 0 90 24%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b9d5f3%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%23d9eafb%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f4f9ff%22 stop-opacity=%22.6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M0 0H90V4H86Q84.5 4 83.5 13Q83 15 82.5 13Q81 4 79 4H70Q68 4 66.5 19Q66 22.5 65.4 19Q64 4 62 4H53Q51.5 4 50.6 10Q50.2 12 49.8 10Q49 4 47 4H36Q34 4 32.4 21Q32 24 31.6 21Q30 4 28 4H19Q17.5 4 16.7 12Q16.3 14 15.9 12Q15 4 13 4H7Q5.5 4 5 8Q4.7 9.5 4.4 8Q3.8 4 2 4H0Z%22 fill=%22url%28%23g%29%22 stroke=%22%239fc1e8%22 stroke-width=%22.7%22/%3E%3Cpath d=%22M31.9 6V17M66 6V15M83 6V10M16.3 6V10%22 stroke=%22%23fff%22 stroke-width=%221%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3C/svg%3E") repeat-x 0 0/71px 19px;filter:drop-shadow(0 2px 2px rgba(0,71,160,.08))}
+body.winter header .ice{display:block}
+body.winter main{position:relative;z-index:2;padding-top:26px}
+body.winter nav{position:relative;z-index:2}
+body.winter nav::before{content:"";position:absolute;left:0;right:0;top:-9px;height:10px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%2212%22 viewBox=%220 0 240 12%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 12C10 5 22 4 34 8C46 2 62 2 74 7C86 4 98 5 108 9C122 4 140 3 152 8C164 5 178 5 190 9C204 4 222 4 240 9V12Z%22 fill=%22%23fff%22 stroke=%22%23c8dcf3%22 stroke-width=%22.8%22/%3E%3C/svg%3E") repeat-x 0 0/240px 10px;filter:drop-shadow(0 -1px 1px rgba(0,71,160,.06))}
+body.winter .card,body.winter .panel{position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 1px 2px rgba(20,27,45,.05),0 10px 26px rgba(0,71,160,.10);border-color:#d4e2f3}
+body.winter .card::before,body.winter .panel::before{content:"";position:absolute;left:16px;right:30%;top:-8px;height:12px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%2216%22 viewBox=%220 0 200 16%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 16C3 9 12 7 20 10C28 3 45 1 55 8C62 4 73 5 79 10C90 6 104 8 113 12C128 10 148 12 170 14C182 15 192 15 200 16Z%22 fill=%22%23fff%22 stroke=%22%23c8dcf3%22 stroke-width=%22.8%22/%3E%3C/svg%3E") no-repeat 0 0/100% 100%;filter:drop-shadow(0 1px 1.5px rgba(0,71,160,.18))}
+body.winter .panel::before{left:auto;right:14px;width:42%;transform:scaleX(-1)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="intro" class="intro" hidden></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 <header>
   <div class="top">
     <h1 id="title" title="Open the start page">Aziza's Korean<span>한국어</span></h1>
@@ -281,6 +295,7 @@ nav button[data-t="uni"]{color:var(--red)}
     <select id="cat" aria-label="Word group"></select>
     <select id="lvl" aria-label="Level"></select>
   </div>
+  <div class="ice" aria-hidden="true"></div>
 </header>
 <main><div class="wrap" id="view"></div></main>
 <nav>
@@ -1391,6 +1406,7 @@ function renderProgress(){
   if(window.PWA&&window.AUDIO&&AUDIO.packs&&('caches' in window)){
     h+='<div class="set-row"><span>Voice without internet</span></div><button class="btn" id="offline">'+ICON_SPK+'Save all recordings on this phone</button><div class="hint" id="offline-msg">Downloads all recordings once (about 80 MB, best on Wi‑Fi). After that, every word and test plays without internet.</div>';
   }
+  h+='<div class="set-row"><span>Winter snow ❄️</span><div class="seg">'+[['auto','Auto'],['on','On'],['off','Off']].map(w=>'<button data-winter="'+w[0]+'" aria-pressed="'+((S.winter||'auto')===w[0])+'">'+w[1]+'</button>').join('')+'</div></div><div class="hint">Auto shows falling snow and ice from December to February.</div>';
   h+='<label class="chk"><input type="checkbox" id="intro-on"'+(S.intro!==false?' checked':'')+'> Show the start page when the app opens</label>';
   h+=resetAsk
     ?'<div class="notice">This deletes all words learned, XP, streak and badges on this device. <div class="row" style="margin-top:8px"><button class="btn" id="reset-no">Keep my progress</button><button class="btn bad" id="reset-yes">Delete progress</button></div></div>'
@@ -1406,6 +1422,7 @@ function renderProgress(){
   $('#test-voice').onclick=()=>speak('안녕하세요, 만나서 반갑습니다');
   $('#test-slow').onclick=()=>speak('만나서 반갑습니다',true);
   $('#intro-on').onchange=e=>{S.intro=e.target.checked;save();};
+  view.querySelectorAll('[data-winter]').forEach(b=>b.onclick=()=>{S.winter=b.dataset.winter;save();applyWinter();render();});
   const rs=$('#reset'); if(rs) rs.onclick=()=>{resetAsk=true;render();};
   const rn=$('#reset-no'); if(rn) rn.onclick=()=>{resetAsk=false;render();};
   const ry=$('#reset-yes'); if(ry) ry.onclick=()=>{resetAsk=false;S.cards={};S.stats=Object.assign({},NEW_STATS,{days:{},goals:[]});S.badges={};S.rankSeen=0;save();resetSessions();render();};
@@ -1760,6 +1777,59 @@ function render(){
   else if(tab==='uni') renderUni();
   else renderLearn();
 }
+/* ---------- Winter: falling snow ----------
+   S.winter: 'auto' (December to February), 'on' or 'off'. Snow is drawn on a canvas behind the cards,
+   and over the start page while it is open. It pauses when the app is in the background. */
+const winterOn=()=>{const w=S.winter||'auto'; if(w==='on') return true; if(w==='off') return false; const m=new Date().getMonth(); return m===11||m<=1;};
+const Snow={cv:null,cx:null,fl:[],raf:0,w:0,h:0,dpr:1,last:0,t:0,
+  size(){const c=this.cv; this.dpr=Math.min(2,window.devicePixelRatio||1); this.w=innerWidth; this.h=innerHeight;
+    c.width=Math.round(this.w*this.dpr); c.height=Math.round(this.h*this.dpr); this.cx.setTransform(this.dpr,0,0,this.dpr,0,0);
+    const n=Math.max(28,Math.min(90,Math.round(this.w*this.h/6500)));
+    while(this.fl.length<n) this.fl.push(this.flake(true)); this.fl.length=n;},
+  flake(any){const big=Math.random()>0.82;
+    return {x:Math.random()*this.w, y:any?Math.random()*this.h:-10, r:big?4+Math.random()*3:1.6+Math.random()*2.4, star:big,
+      vy:big?28+Math.random()*22:18+Math.random()*26, ph:Math.random()*6.28, am:8+Math.random()*16, sp:.5+Math.random(),
+      rot:Math.random()*6.28, vr:(Math.random()-.5)*.8, a:.75+Math.random()*.25};},
+  sprites(){ // Drawn once: a soft round flake and a six-armed crystal, each with a pale blue edge so it shows on white.
+    const mk=(fn)=>{const c=document.createElement('canvas'); c.width=c.height=64; fn(c.getContext('2d')); return c;};
+    this.dot=mk(g=>{const r=g.createRadialGradient(32,32,0,32,32,32);
+      r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(.42,'rgba(255,255,255,1)'); r.addColorStop(.55,'rgba(170,200,238,.85)'); r.addColorStop(.75,'rgba(150,185,230,.28)'); r.addColorStop(1,'rgba(150,185,230,0)');
+      g.fillStyle=r; g.fillRect(0,0,64,64);});
+    this.star=mk(g=>{g.translate(32,32); g.lineCap='round';
+      const arms=()=>{g.beginPath(); for(let i=0;i<6;i++){const a=i*Math.PI/3, ca=Math.cos(a), sa=Math.sin(a), bx=ca*15, by=sa*15;
+        g.moveTo(0,0); g.lineTo(ca*26,sa*26);
+        g.moveTo(bx,by); g.lineTo(bx+Math.cos(a+.75)*8,by+Math.sin(a+.75)*8);
+        g.moveTo(bx,by); g.lineTo(bx+Math.cos(a-.75)*8,by+Math.sin(a-.75)*8);} g.stroke();};
+      g.strokeStyle='rgba(120,165,220,.9)'; g.lineWidth=6; arms(); g.strokeStyle='#ffffff'; g.lineWidth=3; arms();});},
+  draw(f){const c=this.cx, d=f.r*2;
+    c.globalAlpha=f.a;
+    if(f.star){c.save(); c.translate(f.x,f.y); c.rotate(f.rot); c.drawImage(this.star,-d*1.4,-d*1.4,d*2.8,d*2.8); c.restore();}
+    else c.drawImage(this.dot,f.x-d,f.y-d,d*2,d*2);},
+  frame(now){const dt=Math.min(.05,(now-(this.last||now))/1000); this.last=now; this.t+=dt;
+    const c=this.cx, wind=Math.sin(this.t/5)*10+Math.sin(this.t/1.7)*3;
+    c.globalAlpha=1; c.clearRect(0,0,this.w,this.h);
+    for(const f of this.fl){
+      f.y+=f.vy*dt; f.ph+=f.sp*dt; f.rot+=f.vr*dt; f.x+=(Math.cos(f.ph)*f.am*.6+wind)*dt;
+      if(f.y>this.h+12) Object.assign(f,this.flake(false));
+      if(f.x<-12) f.x=this.w+10; else if(f.x>this.w+12) f.x=-10;
+      this.draw(f);
+    }
+    this.raf=requestAnimationFrame(n=>this.frame(n));},
+  start(){
+    if(!this.cv){this.cv=$('#snow'); this.cx=this.cv.getContext('2d'); if(!this.cx) return; this.sprites();
+      addEventListener('resize',()=>{if(this.raf) this.size();});
+      document.addEventListener('visibilitychange',()=>{if(document.hidden) this.pause(); else if(document.body.classList.contains('winter')&&!reduceMotion()) this.start();});}
+    if(this.raf) return; this.size(); this.last=0; this.raf=requestAnimationFrame(n=>this.frame(n));},
+  pause(){cancelAnimationFrame(this.raf); this.raf=0;},
+  stop(){this.pause(); if(this.cx) this.cx.clearRect(0,0,this.w,this.h);}
+};
+function applyWinter(){
+  const on=winterOn(); document.body.classList.toggle('winter',on);
+  if(on&&!reduceMotion()) Snow.start(); else Snow.stop();
+}
+// Snow falls over the start page too, and goes back behind the cards when it closes.
+new MutationObserver(()=>{$('#snow').style.zIndex=$('#intro').hidden?'':'51';}).observe($('#intro'),{attributes:true,attributeFilter:['hidden']});
+applyWinter();
 fillGroups();
 checkBadges(true);
 render();
